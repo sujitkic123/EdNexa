@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Menu, X, Map } from "lucide-react";
+import FloatingButtons from "./WhatsApp";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -15,6 +16,8 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
+    <>
+   
     <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo */}
@@ -99,5 +102,7 @@ export default function Navbar() {
         </div>
       )}
     </header>
+      <FloatingButtons/>
+     </>
   );
 }

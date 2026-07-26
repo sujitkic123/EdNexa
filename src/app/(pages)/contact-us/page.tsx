@@ -5,11 +5,13 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Loader2,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
   Send,
+  XCircle,
 } from "lucide-react";
 
 export default function ContactPage() {
@@ -22,6 +24,8 @@ export default function ContactPage() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -34,47 +38,100 @@ export default function ContactPage() {
       ...prev,
       [name]: value,
     }));
+
+    // Remove old messages when user starts editing again
+    if (error) {
+      setError("");
+    }
+
+    if (submitted) {
+      setSubmitted(false);
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Connect your API/email service here
-    console.log(formData);
+    if (loading) return;
 
-    setSubmitted(true);
+    setLoading(true);
+    setError("");
+    setSubmitted(false);
 
-    setFormData({
-      name: "",
-      email: "",
-      phone: "",
-      subject: "",
-      message: "",
-    });
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          phone: formData.phone.trim(),
+          subject: formData.subject,
+          message: formData.message.trim(),
+        }),
+      });
 
-    setTimeout(() => {
-      setSubmitted(false);
-    }, 5000);
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Failed to send your message. Please try again."
+        );
+      }
+
+      // Show success message
+      setSubmitted(true);
+
+      // Reset form
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        subject: "",
+        message: "",
+      });
+
+      // Hide success message after 5 seconds
+      setTimeout(() => {
+        setSubmitted(false);
+      }, 5000);
+    } catch (err) {
+      console.error("Contact form error:", err);
+
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <main className="bg-white">
       {/* Hero */}
       <section className="relative overflow-hidden bg-slate-950 py-20 sm:py-24">
+        {/* Background effects */}
         <div className="absolute -left-32 top-0 h-80 w-80 rounded-full bg-blue-600/20 blur-3xl" />
         <div className="absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-indigo-600/20 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+          {/* Badge */}
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-300">
             <MessageCircle size={16} />
             Contact Us
           </div>
 
+          {/* Heading */}
           <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
             We&apos;re Here to Help You Find Your{" "}
             <span className="text-blue-400">Career Direction</span>
           </h1>
 
+          {/* Description */}
           <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-400 sm:text-lg">
             Have questions about career assessment, counselling, courses, or
             your career roadmap? Send us a message and our team will help you
@@ -87,7 +144,10 @@ export default function ContactPage() {
       <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-            {/* Left */}
+            {/* ========================================= */}
+            {/* LEFT SIDE */}
+            {/* ========================================= */}
+
             <div>
               <span className="text-sm font-semibold uppercase tracking-wider text-blue-600">
                 Get in Touch
@@ -136,7 +196,7 @@ export default function ContactPage() {
                 />
               </div>
 
-              {/* Help box */}
+              {/* Help Box */}
               <div className="mt-6 rounded-2xl border border-blue-100 bg-blue-50 p-5">
                 <p className="font-semibold text-slate-900">
                   Looking for career counselling?
@@ -150,8 +210,12 @@ export default function ContactPage() {
               </div>
             </div>
 
-            {/* Form */}
+            {/* ========================================= */}
+            {/* RIGHT SIDE - FORM */}
+            {/* ========================================= */}
+
             <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8 lg:p-10">
+              {/* Form Header */}
               <div className="mb-8">
                 <h2 className="text-2xl font-bold text-slate-950">
                   Send Us a Message
@@ -162,6 +226,10 @@ export default function ContactPage() {
                   soon as possible.
                 </p>
               </div>
+
+              {/* ========================================= */}
+              {/* SUCCESS MESSAGE */}
+              {/* ========================================= */}
 
               {submitted && (
                 <div className="mb-6 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4">
@@ -174,6 +242,7 @@ export default function ContactPage() {
                     <p className="text-sm font-semibold text-green-800">
                       Message sent successfully!
                     </p>
+
                     <p className="mt-1 text-sm text-green-700">
                       Thank you for contacting EdNexa. We&apos;ll get back to
                       you soon.
@@ -182,28 +251,59 @@ export default function ContactPage() {
                 </div>
               )}
 
+              {/* ========================================= */}
+              {/* ERROR MESSAGE */}
+              {/* ========================================= */}
+
+              {error && (
+                <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
+                  <XCircle
+                    size={20}
+                    className="mt-0.5 shrink-0 text-red-600"
+                  />
+
+                  <div>
+                    <p className="text-sm font-semibold text-red-800">
+                      Failed to send message
+                    </p>
+
+                    <p className="mt-1 text-sm text-red-700">{error}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* ========================================= */}
+              {/* CONTACT FORM */}
+              {/* ========================================= */}
+
               <form onSubmit={handleSubmit} className="space-y-5">
                 {/* Name + Email */}
                 <div className="grid gap-5 sm:grid-cols-2">
+                  {/* Name */}
                   <FormField label="Full Name" required>
                     <input
                       type="text"
                       name="name"
                       value={formData.name}
                       onChange={handleChange}
+                      disabled={loading}
                       required
+                      autoComplete="name"
                       placeholder="Enter your full name"
                       className="form-input"
                     />
                   </FormField>
 
+                  {/* Email */}
                   <FormField label="Email Address" required>
                     <input
                       type="email"
                       name="email"
                       value={formData.email}
                       onChange={handleChange}
+                      disabled={loading}
                       required
+                      autoComplete="email"
                       placeholder="Enter your email"
                       className="form-input"
                     />
@@ -212,35 +312,46 @@ export default function ContactPage() {
 
                 {/* Phone + Subject */}
                 <div className="grid gap-5 sm:grid-cols-2">
+                  {/* Phone */}
                   <FormField label="Phone Number">
                     <input
                       type="tel"
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
+                      disabled={loading}
+                      autoComplete="tel"
                       placeholder="+91 XXXXX XXXXX"
                       className="form-input"
                     />
                   </FormField>
 
+                  {/* Subject */}
                   <FormField label="How can we help?" required>
                     <select
                       name="subject"
                       value={formData.subject}
                       onChange={handleChange}
+                      disabled={loading}
                       required
                       className="form-input"
                     >
                       <option value="">Select an option</option>
+
                       <option value="career-assessment">
                         Career Assessment
                       </option>
+
                       <option value="career-counselling">
                         Career Counselling
                       </option>
+
                       <option value="career-roadmap">Career Roadmap</option>
+
                       <option value="course-guidance">Course Guidance</option>
+
                       <option value="plans">Plans & Pricing</option>
+
                       <option value="other">Other</option>
                     </select>
                   </FormField>
@@ -252,23 +363,43 @@ export default function ContactPage() {
                     name="message"
                     value={formData.message}
                     onChange={handleChange}
+                    disabled={loading}
                     required
                     rows={6}
+                    maxLength={2000}
                     placeholder="Tell us about your career question or how we can help..."
                     className="form-input resize-none"
                   />
+
+                  <div className="mt-1 text-right text-xs text-gray-400">
+                    {formData.message.length}/2000
+                  </div>
                 </FormField>
 
-                {/* Submit */}
+                {/* ========================================= */}
+                {/* SUBMIT BUTTON */}
+                {/* ========================================= */}
+
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
+                  disabled={loading}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <Send size={17} />
-                  Send Message
-                  <ArrowRight size={17} />
+                  {loading ? (
+                    <>
+                      <Loader2 size={17} className="animate-spin" />
+                      Sending Message...
+                    </>
+                  ) : (
+                    <>
+                      <Send size={17} />
+                      Send Message
+                      <ArrowRight size={17} />
+                    </>
+                  )}
                 </button>
 
+                {/* Privacy Text */}
                 <p className="text-center text-xs leading-5 text-gray-400">
                   By submitting this form, you agree that EdNexa may contact
                   you regarding your enquiry.
@@ -279,7 +410,10 @@ export default function ContactPage() {
         </div>
       </section>
 
+      {/* ========================================= */}
       {/* CTA */}
+      {/* ========================================= */}
+
       <section className="bg-slate-50 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-3xl bg-blue-600 px-6 py-10 text-center sm:px-10 sm:py-12">
@@ -306,6 +440,10 @@ export default function ContactPage() {
   );
 }
 
+/* ======================================================
+   CONTACT INFO COMPONENT
+====================================================== */
+
 interface ContactInfoProps {
   icon: React.ReactNode;
   title: string;
@@ -323,10 +461,12 @@ function ContactInfo({
 }: ContactInfoProps) {
   const content = (
     <div className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-200 hover:shadow-md">
+      {/* Icon */}
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
         {icon}
       </div>
 
+      {/* Content */}
       <div>
         <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
           {title}
@@ -346,6 +486,10 @@ function ContactInfo({
   return content;
 }
 
+/* ======================================================
+   FORM FIELD COMPONENT
+====================================================== */
+
 function FormField({
   label,
   required,
@@ -359,6 +503,7 @@ function FormField({
     <div>
       <label className="mb-2 block text-sm font-semibold text-slate-700">
         {label}
+
         {required && <span className="ml-1 text-red-500">*</span>}
       </label>
 

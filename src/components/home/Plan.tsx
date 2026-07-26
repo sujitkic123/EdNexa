@@ -27,7 +27,7 @@ const plans = [
       "Career resources",
     ],
     buttonText: "Get Started Free",
-    href: "/register",
+    href: "/career-paths",
   },
   {
     name: "Premium",
