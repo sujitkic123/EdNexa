@@ -6,11 +6,9 @@ import { Menu, X, Map } from "lucide-react";
 
 const navLinks = [
   { name: "Home", href: "/" },
-  { name: "Career Map", href: "/career-map" },
   { name: "Career Paths", href: "/career-paths" },
-  { name: "Courses", href: "/courses" },
-  { name: "About Us", href: "/about" },
-  { name: "Contact", href: "/contact" },
+  { name: "About Us", href: "/about-us" },
+  { name: "Contact", href: "/contact-us" },
 ];
 
 export default function Navbar() {
@@ -27,7 +25,7 @@ export default function Navbar() {
 
           <div className="leading-tight">
             <h2 className="text-xl font-bold text-gray-900">
-              EdNexa<span className="text-blue-600">Map</span>
+              EdNexa
             </h2>
             <p className="hidden text-[10px] font-medium tracking-wide text-gray-500 sm:block">
               FIND YOUR RIGHT CAREER
@@ -53,7 +51,7 @@ export default function Navbar() {
           
 
           <Link
-            href="/book-now"
+            href="/contact-us"
             className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
           >
             Book Now
@@ -88,7 +86,7 @@ export default function Navbar() {
 
             <div className="mt-4 grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
               <Link
-                href="/book-now"
+                href="/contact-us"
                 onClick={() => setIsOpen(false)}
                 className="rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white"
               >

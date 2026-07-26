@@ -7,15 +7,14 @@ import {
 } from "lucide-react";
 
 const careerLinks = [
-  { name: "Career Map", href: "/career-map" },
+  
   { name: "Career Paths", href: "/career-paths" },
-  { name: "Courses", href: "/courses" },
   { name: "Career Guidance", href: "/career-guidance" },
 ];
 
 const quickLinks = [
-  { name: "About Us", href: "/about" },
-  { name: "Contact Us", href: "/contact" },
+  { name: "About Us", href: "/about-us" },
+  { name: "Contact Us", href: "/contact-us" },
   { name: "Privacy Policy", href: "/privacy-policy" },
   { name: "Terms & Conditions", href: "/terms" },
 ];
@@ -110,19 +109,19 @@ export default function Footer() {
               </div>
 
               <a
-                href="tel:+919876543210"
+                href="tel:+918303930618"
                 className="flex items-center gap-3 text-sm text-gray-400 transition hover:text-blue-400"
               >
                 <Phone size={18} className="shrink-0 text-blue-500" />
-                +91 98765 43210
+                +91 8303930618
               </a>
 
               <a
-                href="mailto:info@careermap.com"
+                href="mailto:support@ednexa.online"
                 className="flex items-center gap-3 text-sm text-gray-400 transition hover:text-blue-400"
               >
                 <Mail size={18} className="shrink-0 text-blue-500" />
-                info@careermap.com
+                support@ednexa.online
               </a>
             </div>
           </div>
@@ -133,7 +132,7 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-center sm:px-6 md:flex-row md:text-left lg:px-8">
           <p className="text-sm text-gray-500">
-            © {new Date().getFullYear()} CareerMap. All rights reserved.
+            © {new Date().getFullYear()} EdNexa. All rights reserved.
           </p>
 
           <p className="text-sm text-gray-500">
