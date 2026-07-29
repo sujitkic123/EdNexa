@@ -55,9 +55,15 @@ export default function Navbar() {
 
           <Link
             href="/contact-us"
-            className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 cursor-pointer"
           >
             Book Now
+          </Link>
+          <Link
+            href="/login"
+            className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-blue-500 shadow-sm transition hover:bg-blue-700 hover:text-white cursor-pointer border border-blue-600"
+          >
+            Login
           </Link>
         </div>
 
@@ -94,6 +100,13 @@ export default function Navbar() {
                 className="rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white"
               >
                 Book Now
+              </Link>
+               <Link
+                href="/login"
+                onClick={() => setIsOpen(false)}
+                className="rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white"
+              >
+                Login
               </Link>
 
              
