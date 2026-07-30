@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, User } from "lucide-react";
+import { X, User, Calendar, Clock, Link, Lock, FileText, Users } from "lucide-react";
 
 interface Meeting {
   id: string;
@@ -52,7 +52,6 @@ export default function MeetingFormModal({
     user_id: "",
   });
 
-  // Fetch users for dropdown
   useEffect(() => {
     if (isOpen) {
       fetchUsers();
@@ -63,11 +62,11 @@ export default function MeetingFormModal({
     try {
       setLoadingUsers(true);
       const response = await fetch("/api/user?role=user&limit=100");
-const result = await response.json();
+      const result = await response.json();
 
-if (result.success) {
-  setUsers(result.data);
-}
+      if (result.success) {
+        setUsers(result.data);
+      }
     } catch (error) {
       console.error("Error fetching users:", error);
     } finally {
@@ -89,7 +88,6 @@ if (result.success) {
         user_id: meeting.user_id || currentUserId || "",
       });
     } else {
-      // Set default date to tomorrow
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       const dateStr = tomorrow.toISOString().split("T")[0];
@@ -113,7 +111,6 @@ if (result.success) {
     setLoading(true);
 
     try {
-      // Validate time
       if (formData.start_time >= formData.end_time) {
         alert("Start time must be before end time");
         setLoading(false);
@@ -150,197 +147,241 @@ if (result.success) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-2xl rounded-lg bg-white p-6 shadow-xl">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">
-            {meeting ? "Edit Meeting" : "Create Meeting"}
-          </h2>
-          <button
-            onClick={onClose}
-            className="rounded p-1 hover:bg-slate-100"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit}>
-          <div className="space-y-4">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Title *
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-                placeholder="e.g., Weekly Team Sync"
-              />
+    <div className="fixed inset-0 z-50 bg-black/50 p-3 sm:p-4 overflow-y-auto">
+      <div className="flex min-h-full items-start sm:items-center justify-center">
+        <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl my-4 sm:my-8 overflow-hidden">
+          {/* Header - Sticky */}
+          <div className="sticky top-0 bg-white/95 backdrop-blur-sm px-4 sm:px-6 py-4 border-b border-slate-200 z-10">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                {meeting ? "Edit Meeting" : "Create New Meeting"}
+              </h2>
+              <button
+                onClick={onClose}
+                className="p-2 rounded-full hover:bg-slate-100 transition-colors"
+                aria-label="Close modal"
+              >
+                <X className="h-5 w-5 sm:h-6 sm:w-6" />
+              </button>
             </div>
+          </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Assigned User *
-              </label>
-              <div className="relative">
-                <select
-                  required
-                  value={formData.user_id}
+          {/* Form - Scrollable Content */}
+          <form onSubmit={handleSubmit} className="px-4 sm:px-6 py-6 max-h-[70vh] overflow-y-auto">
+            <div className="space-y-5">
+              {/* Title */}
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Meeting Title <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                 
+                  <input
+                    type="text"
+                    required
+                    value={formData.title}
+                    onChange={(e) =>
+                      setFormData({ ...formData, title: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-3 py-3 text-base focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                    placeholder="Enter meeting title"
+                  />
+                </div>
+              </div>
+
+              {/* Assigned User */}
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Assign User <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                 
+                  <select
+                    required
+                    value={formData.user_id}
+                    onChange={(e) =>
+                      setFormData({ ...formData, user_id: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-10 py-3 text-base appearance-none bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                    disabled={loadingUsers}
+                  >
+                    <option value="">Select a user...</option>
+                    {users.map((user) => (
+                      <option key={user.id} value={user.id}>
+                        {user.full_name} ({user.email})
+                      </option>
+                    ))}
+                  </select>
+                  {loadingUsers && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Description */}
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Description
+                </label>
+                <textarea
+                  value={formData.description}
                   onChange={(e) =>
-                    setFormData({ ...formData, user_id: e.target.value })
+                    setFormData({ ...formData, description: e.target.value })
                   }
-                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-                  disabled={loadingUsers}
-                >
-                  <option value="">Select a user...</option>
-                  {users.map((user) => (
-                    <option key={user.id} value={user.id}>
-                      {user.full_name} ({user.email})
-                    </option>
-                  ))}
-                </select>
-                {loadingUsers && (
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
+                  className="w-full rounded-xl border border-slate-300 px-3 py-3 text-base focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  rows={3}
+                  placeholder="Describe the meeting agenda, objectives, and details..."
+                />
+              </div>
+
+              {/* Meeting Link */}
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Google Meet Link <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+        
+                  <input
+                    type="url"
+                    required
+                    value={formData.meeting_link}
+                    onChange={(e) =>
+                      setFormData({ ...formData, meeting_link: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-3 py-3 text-base focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                    placeholder="https://meet.google.com/xxx-xxxx-xxx"
+                  />
+                </div>
+              </div>
+
+              {/* Meeting Password */}
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Meeting Password <span className="text-slate-400 text-xs font-normal">(Optional)</span>
+                </label>
+                <div className="relative">
+                  
+                  <input
+                    type="text"
+                    value={formData.meeting_password}
+                    onChange={(e) =>
+                      setFormData({ ...formData, meeting_password: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-3 py-3 text-base focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                    placeholder="Enter meeting password if required"
+                  />
+                </div>
+              </div>
+
+              {/* Date, Time, Status - Grid Layout */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Date */}
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                    Date <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    
+                    <input
+                      type="date"
+                      required
+                      value={formData.meeting_date}
+                      onChange={(e) =>
+                        setFormData({ ...formData, meeting_date: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-300 pl-10 pr-3 py-3 text-base focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                    />
                   </div>
-                )}
+                </div>
+
+                {/* Status */}
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                    Status
+                  </label>
+                  <select
+                    value={formData.status}
+                    onChange={(e) =>
+                      setFormData({ ...formData, status: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-300 px-3 py-3 text-base appearance-none bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  >
+                    <option value="scheduled">📅 Scheduled</option>
+                    <option value="completed">✅ Completed</option>
+                    <option value="cancelled">❌ Cancelled</option>
+                  </select>
+                </div>
+
+                {/* Start Time */}
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                    Start Time <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    
+                    <input
+                      type="time"
+                      required
+                      value={formData.start_time}
+                      onChange={(e) =>
+                        setFormData({ ...formData, start_time: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-300 pl-10 pr-3 py-3 text-base focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                    />
+                  </div>
+                </div>
+
+                {/* End Time */}
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                    End Time <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                   
+                    <input
+                      type="time"
+                      required
+                      value={formData.end_time}
+                      onChange={(e) =>
+                        setFormData({ ...formData, end_time: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-300 pl-10 pr-3 py-3 text-base focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Description
-              </label>
-              <textarea
-                value={formData.description}
-                onChange={(e) =>
-                  setFormData({ ...formData, description: e.target.value })
-                }
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-                rows={3}
-                placeholder="Meeting agenda and details..."
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Google Meet Link *
-              </label>
-              <input
-                type="url"
-                required
-                value={formData.meeting_link}
-                onChange={(e) =>
-                  setFormData({ ...formData, meeting_link: e.target.value })
-                }
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-                placeholder="https://meet.google.com/xxx-xxxx-xxx"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Meeting Password (Optional)
-              </label>
-              <input
-                type="text"
-                value={formData.meeting_password}
-                onChange={(e) =>
-                  setFormData({ ...formData, meeting_password: e.target.value })
-                }
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-                placeholder="Enter meeting password if required"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Date *
-                </label>
-                <input
-                  type="date"
-                  required
-                  value={formData.meeting_date}
-                  onChange={(e) =>
-                    setFormData({ ...formData, meeting_date: e.target.value })
-                  }
-                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Status
-                </label>
-                <select
-                  value={formData.status}
-                  onChange={(e) =>
-                    setFormData({ ...formData, status: e.target.value })
-                  }
-                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+            {/* Action Buttons - Fixed at Bottom */}
+            <div className="sticky bottom-0 bg-white/95 backdrop-blur-sm mt-8 pt-4 border-t border-slate-200 -mx-4 sm:-mx-6 px-4 sm:px-6 pb-1">
+              <div className="flex flex-col-reverse sm:flex-row gap-3">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full sm:w-auto sm:flex-1 rounded-xl border-2 border-slate-300 px-4 py-3.5 text-base font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition-all"
                 >
-                  <option value="scheduled">Scheduled</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full sm:w-auto sm:flex-1 rounded-xl bg-blue-600 px-4 py-3.5 text-base font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-blue-600/30 hover:shadow-blue-600/40"
+                >
+                  {loading ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                      Saving...
+                    </span>
+                  ) : (
+                    meeting ? "Update Meeting" : "Create Meeting"
+                  )}
+                </button>
               </div>
             </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Start Time *
-                </label>
-                <input
-                  type="time"
-                  required
-                  value={formData.start_time}
-                  onChange={(e) =>
-                    setFormData({ ...formData, start_time: e.target.value })
-                  }
-                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  End Time *
-                </label>
-                <input
-                  type="time"
-                  required
-                  value={formData.end_time}
-                  onChange={(e) =>
-                    setFormData({ ...formData, end_time: e.target.value })
-                  }
-                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-6 flex gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 rounded border px-4 py-2 hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex-1 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
-              {loading ? "Saving..." : meeting ? "Update Meeting" : "Create Meeting"}
-            </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );

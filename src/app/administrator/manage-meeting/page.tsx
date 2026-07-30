@@ -98,7 +98,7 @@ export default function AdminMeetingsPage() {
 
   async function loadUsers() {
     try {
-      const response = await fetch("/api/users?limit=100");
+      const response = await fetch("/api/user?limit=100");
       const result = await response.json();
       if (result.success) {
         setUsers(result.data);
@@ -227,7 +227,7 @@ export default function AdminMeetingsPage() {
             setEditingMeeting(null);
             setShowForm(true);
           }}
-          className="flex items-center gap-2 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+          className="flex cursor-pointer items-center gap-2 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
         >
           <Plus className="h-5 w-5" />
           Create Meeting

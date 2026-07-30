@@ -86,7 +86,7 @@ export default function SettingsPage() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 text-[#059669] animate-spin" />
+        <Loader2 className="w-8 h-8 text-blue-400 animate-spin" />
       </div>
     );
   }
@@ -106,15 +106,15 @@ export default function SettingsPage() {
         {success && (
           <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-3">
             <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center">
-              <Check size={18} className="text-emerald-600" />
+              <Check size={18} className="text-blue-600" />
             </div>
-            <p className="text-sm text-emerald-600 font-semibold">Profile updated successfully!</p>
+            <p className="text-sm text-blue-600 font-semibold">Profile updated successfully!</p>
           </div>
         )}
 
         {/* User Avatar Section */}
         <div className="flex items-center gap-6 mb-8 pb-8 border-b border-gray-100">
-          <div className="w-20 h-20 bg-gradient-to-br from-[#059669] to-emerald-600 rounded-full flex items-center justify-center text-white shadow-lg shadow-emerald-100">
+          <div className="w-20 h-20 bg-blue-500 rounded-full flex items-center justify-center text-white shadow-lg shadow-emerald-100">
             <UserIcon size={32} />
           </div>
           <div>
@@ -156,14 +156,14 @@ export default function SettingsPage() {
               value={formData.mobile}
               onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
               placeholder="+91 98765 43210"
-              className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#059669] focus:ring-4 focus:ring-blue-100 outline-none transition font-semibold"
+              className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 outline-none transition font-semibold"
             />
           </div>
 
           <button
             onClick={handleSaveProfile}
             disabled={loading}
-            className="w-full cursor-pointer bg-[#059669] text-white py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-emerald-700 transition disabled:opacity-50 shadow-lg shadow-emerald-100"
+            className="w-full cursor-pointer bg-blue-500 text-white py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-blue-600 transition disabled:opacity-50 shadow-lg shadow-emerald-100"
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save size={18} />}
             Save Changes

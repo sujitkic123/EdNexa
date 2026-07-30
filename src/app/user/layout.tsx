@@ -205,7 +205,7 @@ export default function AdminLayout({
             `}>
                 <div className="p-6 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="bg-[#14B8A6] p-1.5 rounded-lg">
+                        <div className="bg-blue-500 p-1.5 rounded-lg">
                             <Map/>
                         </div>
                         <span className="font-bold text-xl text-gray-900">EdNexa</span>
@@ -225,12 +225,12 @@ export default function AdminLayout({
                                 onClick={() => setIsSidebarOpen(false)}
                                 className={`flex items-center gap-4 px-5 py-4 rounded-[24px] transition-all duration-300 font-bold text-sm group ${
                                     isActive
-                                        ? 'bg-[#14B8A6] text-white shadow-xl shadow-blue-100 scale-[1.02]'
+                                        ? 'bg-blue-500 text-white shadow-xl shadow-blue-100 scale-[1.02]'
                                         : 'text-gray-400 hover:bg-gray-50 hover:text-gray-900'
                                 }`}
                             >
                                 <div className={`transition-transform duration-300 group-hover:scale-110 ${
-                                    isActive ? 'text-white' : 'text-gray-400 group-hover:text-[#14B8A6]'
+                                    isActive ? 'text-white' : 'text-gray-400 group-hover:text-blue-500'
                                 }`}>
                                     {item.icon}
                                 </div>
@@ -273,10 +273,10 @@ export default function AdminLayout({
                                 className={`
                                     relative p-2.5 rounded-full transition-all duration-200
                                     ${isNotificationsOpen 
-                                        ? 'bg-teal-50 text-teal-600' 
+                                        ? 'bg-teal-50 text-blue-600' 
                                         : 'text-gray-400 hover:bg-gray-100 hover:text-gray-600'
                                     }
-                                    focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2
+                                    focus:outline-none focus:ring-2 focus:blue-500 focus:ring-offset-2
                                 `}
                                 aria-label="Notifications"
                                 aria-expanded={isNotificationsOpen}
@@ -299,7 +299,7 @@ export default function AdminLayout({
                                         <div className="flex items-center justify-between">
                                             <h3 className="text-sm font-bold text-gray-900">Notifications</h3>
                                             {notifications.length > 0 && (
-                                                <span className="text-xs font-medium text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full">
+                                                <span className="text-xs font-medium text-blue-600 bg-teal-50 px-2 py-0.5 rounded-full">
                                                     {notifications.length} new
                                                 </span>
                                             )}
@@ -329,7 +329,7 @@ export default function AdminLayout({
                                                         <div className={`flex-shrink-0 w-2 h-2 mt-1.5 rounded-full ${
                                                             notif.type === 'failed' 
                                                                 ? 'bg-red-400 group-hover:bg-red-500' 
-                                                                : 'bg-teal-400 group-hover:bg-teal-500'
+                                                                : 'bg-blue-400 group-hover:bg-blue-500'
                                                         } transition-colors`} />
                                                         <div className="flex-1 min-w-0">
                                                             <p className="text-sm font-medium text-gray-800 group-hover:text-gray-900 line-clamp-2">
@@ -346,19 +346,8 @@ export default function AdminLayout({
                                         )}
                                     </div>
 
-                                    {/* Footer */}
-                                    <div className="p-3 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl">
-                                        <Link
-                                            href="/admin/scan-logs"
-                                            onClick={() => setIsNotificationsOpen(false)}
-                                            className="flex items-center justify-center gap-2 text-sm font-semibold text-teal-600 hover:text-teal-700 transition-colors group"
-                                        >
-                                            View All Scan Logs
-                                            <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                                            </svg>
-                                        </Link>
-                                    </div>
+                                   
+                                    
                                 </div>
                             )}
                         </div>
@@ -366,15 +355,15 @@ export default function AdminLayout({
                         {/* User Profile */}
                         <Link
                             href="/user/settings"
-                            className="group flex items-center gap-2 md:gap-3 px-1.5 py-1 rounded-full hover:bg-gray-50 transition-all duration-200 border border-transparent hover:border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+                            className="group flex items-center gap-2 md:gap-3 px-1.5 py-1 rounded-full bg-gray-100 hover:bg-gray-50 transition-all duration-200 border border-transparent hover:border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                         >
                             {/* Avatar */}
                             <div className="relative flex-shrink-0">
-                                <div className="w-9 h-9 bg-gradient-to-br from-teal-100 to-blue-50 text-teal-600 rounded-full flex items-center justify-center font-bold text-xs shadow-sm group-hover:shadow-md transition-shadow">
+                                <div className="w-9 h-9 bg-gradient-to-br from-teal-100 to-blue-50 text-blue-600 rounded-full flex items-center justify-center font-bold text-xs shadow-sm group-hover:shadow-md transition-shadow">
                                     {getUserInitials()}
                                 </div>
                                 {/* Online status indicator */}
-                                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 border-2 border-white rounded-full shadow-sm" />
+                                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-blue-400 border-2 border-white rounded-full shadow-sm" />
                             </div>
 
                             {/* User info */}
@@ -386,8 +375,8 @@ export default function AdminLayout({
                                     <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                                         Premium
                                     </span>
-                                    <span className="inline-block w-1 h-1 rounded-full bg-teal-400" />
-                                    <span className="text-[10px] font-medium text-teal-600 bg-teal-50 px-1.5 py-0.5 rounded-full">
+                                    <span className="inline-block w-1 h-1 rounded-full bg-blue-400" />
+                                    <span className="text-[10px] font-medium text-blue-600 bg-teal-50 px-1.5 py-0.5 rounded-full">
                                         Active
                                     </span>
                                 </div>
