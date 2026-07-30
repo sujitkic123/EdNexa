@@ -5,6 +5,7 @@ import Navbar from "@/components/home/Navbar";
 
 import PricingSection from "@/components/home/Plan";
 import ServicesSection from "@/components/home/Service";
+import Testimonials from "@/components/home/Testimonials";
 
 
 export default function Home() {
@@ -14,6 +15,7 @@ export default function Home() {
     <Hero/>
     <ServicesSection/>
     <PricingSection/>
+    <Testimonials/>
      <Footer />
     </>
   );
