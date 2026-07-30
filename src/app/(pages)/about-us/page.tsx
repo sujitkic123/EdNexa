@@ -14,6 +14,8 @@ import {
   Target,
   Users,
 } from "lucide-react";
+import Navbar from "@/components/home/Navbar";
+import Footer from "@/components/home/Footer";
 
 const values = [
   {
@@ -75,6 +77,8 @@ const steps = [
 
 export default function AboutPage() {
   return (
+    <>
+   <Navbar/>
     <main className="overflow-hidden bg-white">
       {/* ================= HERO ================= */}
       <section className="relative overflow-hidden bg-slate-950 py-20 sm:py-24 lg:py-28">
@@ -101,7 +105,7 @@ export default function AboutPage() {
 
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
-                href="/career-map"
+                href="/career-paths"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-500"
               >
                 Explore Career Map
@@ -109,7 +113,7 @@ export default function AboutPage() {
               </Link>
 
               <Link
-                href="/contact"
+                href="/contact-us"
                 className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
               >
                 Talk to Us
@@ -452,7 +456,8 @@ export default function AboutPage() {
 
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link
-                  href="/career-assessment"
+                  href="/contact-us"
+
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-blue-600 transition hover:bg-blue-50"
                 >
                   Start Career Assessment
@@ -460,7 +465,7 @@ export default function AboutPage() {
                 </Link>
 
                 <Link
-                  href="/contact"
+                  href="/contact-us"
                   className="inline-flex items-center justify-center rounded-xl border border-white/30 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
                 >
                   Contact Us
@@ -471,5 +476,7 @@ export default function AboutPage() {
         </div>
       </section>
     </main>
+    <Footer/>
+     </>
   );
 }

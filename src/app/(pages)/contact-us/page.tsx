@@ -13,6 +13,8 @@ import {
   Send,
   XCircle,
 } from "lucide-react";
+import Navbar from "@/components/home/Navbar";
+import Footer from "@/components/home/Footer";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -111,6 +113,8 @@ export default function ContactPage() {
   };
 
   return (
+     <>
+       <Navbar/>
     <main className="bg-white">
       {/* Hero */}
       <section className="relative overflow-hidden bg-slate-950 py-20 sm:py-24">
@@ -427,7 +431,7 @@ export default function ContactPage() {
             </p>
 
             <a
-              href="/career-assessment"
+              href="/contact-us"
               className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-blue-600 transition hover:bg-blue-50"
             >
               Start Career Assessment
@@ -437,6 +441,8 @@ export default function ContactPage() {
         </div>
       </section>
     </main>
+    <Footer/>
+    </>
   );
 }
 

@@ -19,6 +19,8 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
+import Navbar from "@/components/home/Navbar";
+import Footer from "@/components/home/Footer";
 
 const categories = [
   "All",
@@ -191,6 +193,8 @@ export default function CareerPathsPage() {
   }, [search, selectedCategory]);
 
   return (
+    <>
+   <Navbar/>
     <main className="bg-white">
       {/* Hero */}
       <section className="relative overflow-hidden bg-slate-950 py-20 sm:py-24">
@@ -476,7 +480,7 @@ export default function CareerPathsPage() {
 
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link
-                  href="/career-assessment"
+                  href="/contact-us"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-blue-600 transition hover:bg-blue-50"
                 >
                   Take Career Assessment
@@ -484,7 +488,7 @@ export default function CareerPathsPage() {
                 </Link>
 
                 <Link
-                  href="/contact"
+                  href="/contact-us"
                   className="inline-flex items-center justify-center rounded-xl border border-white/30 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
                 >
                   Talk to a Career Advisor
@@ -495,6 +499,8 @@ export default function CareerPathsPage() {
         </div>
       </section>
     </main>
+    <Footer/>
+     </>
   );
 }
 
