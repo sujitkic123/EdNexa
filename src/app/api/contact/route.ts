@@ -1,28 +1,37 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { createClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
 
+// Initialize Supabase client
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+// Use service role key for server-side operations
+const supabase = createClient(
+  supabaseUrl || "",
+  supabaseServiceKey || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
+);
+
 export async function POST(request: Request) {
   try {
-    const apiKey = process.env.RESEND_API_KEY;
-
-    if (!apiKey) {
-      console.error("RESEND_API_KEY is missing");
-
+    // Validate environment variables
+    if (!supabaseUrl) {
+      console.error("NEXT_PUBLIC_SUPABASE_URL is missing");
       return NextResponse.json(
         {
           success: false,
-          message: "Email service is not configured.",
+          message: "Database service is not configured.",
         },
         { status: 500 }
       );
     }
 
+    // Parse request body
     const body = await request.json();
-
     const { name, email, phone, subject, message } = body;
 
+    // Validate required fields
     if (!name?.trim() || !email?.trim() || !message?.trim()) {
       return NextResponse.json(
         {
@@ -33,56 +42,67 @@ export async function POST(request: Request) {
       );
     }
 
-    const resend = new Resend(apiKey);
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Please provide a valid email address.",
+        },
+        { status: 400 }
+      );
+    }
 
-    console.log("Sending contact email...");
-    console.log("API key exists:", !!apiKey);
-
-    const { data, error } = await resend.emails.send({
-      from: "EdNexa <onboarding@resend.dev>",
-      to: ["ednexaonline@gmail.com"],
-      replyTo: email.trim(),
-
-      subject: `EdNexa Contact: ${subject || "General Enquiry"}`,
-
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
-          <h2>EdNexa New Contact Form Message </h2>
-
-          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-          <p><strong>Phone:</strong> ${escapeHtml(phone || "Not provided")}</p>
-          <p><strong>Subject:</strong> ${escapeHtml(
-            subject || "General Enquiry"
-          )}</p>
-
-          <hr />
-
-          <p><strong>Message:</strong></p>
-
-          <p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>
-        </div>
-      `,
-    });
+    // Insert data into Supabase
+    const { data, error } = await supabase
+      .from("contacts")
+      .insert({
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone?.trim() || null,
+        subject: subject?.trim() || "General Enquiry",
+        message: message.trim(),
+        status: "new",
+      })
+      .select()
+      .single();
 
     if (error) {
-      console.error("Resend API Error:", error);
+      console.error("Supabase insert error:", error);
+
+      // Check for duplicate email or other constraint violations
+      if (error.code === "23505") {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "A message from this email has already been submitted. Please wait for our response.",
+          },
+          { status: 400 }
+        );
+      }
 
       return NextResponse.json(
         {
           success: false,
-          message: error.message || "Failed to send email.",
+          message: error.message || "Failed to save your message. Please try again.",
         },
         { status: 500 }
       );
     }
 
-    console.log("Email sent successfully:", data);
+    console.log("Contact saved successfully:", data.id);
+
+    // Optional: You can add webhook or notification here
+    // await sendNotificationEmail(data);
 
     return NextResponse.json({
       success: true,
-      message: "Message sent successfully.",
-      id: data?.id,
+      message: "Message sent successfully. Our team will get back to you soon.",
+      data: {
+        id: data.id,
+        created_at: data.created_at,
+      },
     });
   } catch (error) {
     console.error("Contact API exception:", error);
@@ -100,116 +120,178 @@ export async function POST(request: Request) {
   }
 }
 
-function escapeHtml(value: string) {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+// Optional: GET endpoint to fetch contacts (for admin panel)
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const limit = parseInt(searchParams.get("limit") || "50");
+    const offset = parseInt(searchParams.get("offset") || "0");
+    const status = searchParams.get("status") || "new";
+
+    // You should add authentication here
+    // For now, this is a basic implementation
+
+    const { data, error, count } = await supabase
+      .from("contacts")
+      .select("*", { count: "exact" })
+      .eq("status", status)
+      .order("created_at", { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (error) {
+      console.error("Supabase fetch error:", error);
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Failed to fetch contacts.",
+        },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data,
+      pagination: {
+        limit,
+        offset,
+        total: count,
+      },
+    });
+  } catch (error) {
+    console.error("GET contacts error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Something went wrong.",
+      },
+      { status: 500 }
+    );
+  }
 }
 
+// Optional: PATCH endpoint to update contact status
+export async function PATCH(request: Request) {
+  try {
+    const body = await request.json();
+    const { id, status } = body;
 
+    if (!id || !status) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Contact ID and status are required.",
+        },
+        { status: 400 }
+      );
+    }
 
-// import { NextResponse } from "next/server";
-// import { Resend } from "resend";
+    const validStatuses = ["new", "read", "replied", "archived"];
+    if (!validStatuses.includes(status)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid status. Must be one of: " + validStatuses.join(", "),
+        },
+        { status: 400 }
+      );
+    }
 
-// export async function POST(request: Request) {
-//   try {
-//     if (!process.env.RESEND_API_KEY) {
-//       console.error("RESEND_API_KEY is missing");
+    const { data, error } = await supabase
+      .from("contacts")
+      .update({
+        status,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .select()
+      .single();
 
-//       return NextResponse.json(
-//         {
-//           success: false,
-//           message: "Email service is not configured.",
-//         },
-//         { status: 500 }
-//       );
-//     }
+    if (error) {
+      console.error("Supabase update error:", error);
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Failed to update contact status.",
+        },
+        { status: 500 }
+      );
+    }
 
-//     if (!process.env.RESEND_CONTACT_TEMPLATE_ID) {
-//       console.error("RESEND_CONTACT_TEMPLATE_ID is missing");
+    return NextResponse.json({
+      success: true,
+      message: "Contact status updated successfully.",
+      data,
+    });
+  } catch (error) {
+    console.error("PATCH contact error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Something went wrong.",
+      },
+      { status: 500 }
+    );
+  }
+}
 
-//       return NextResponse.json(
-//         {
-//           success: false,
-//           message: "Email template is not configured.",
-//         },
-//         { status: 500 }
-//       );
-//     }
+// Add this to your api/contact/route.ts file
 
-//     const body = await request.json();
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
 
-//     const { name, email, phone, subject, message } = body;
+    if (!id) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Contact ID is required.",
+        },
+        { status: 400 }
+      );
+    }
 
-//     if (
-//       typeof name !== "string" ||
-//       typeof email !== "string" ||
-//       typeof message !== "string" ||
-//       !name.trim() ||
-//       !email.trim() ||
-//       !message.trim()
-//     ) {
-//       return NextResponse.json(
-//         {
-//           success: false,
-//           message: "Name, email and message are required.",
-//         },
-//         { status: 400 }
-//       );
-//     }
+    // Validate Supabase client
+    if (!supabase) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Database service is not configured.",
+        },
+        { status: 500 }
+      );
+    }
 
-//     const resend = new Resend(process.env.RESEND_API_KEY);
+    // Delete the contact
+    const { error } = await supabase
+      .from("contacts")
+      .delete()
+      .eq("id", id);
 
-//     const { data, error } = await resend.emails.send({
-//       from: "EdNexa <onboarding@resend.dev>",
+    if (error) {
+      console.error("Supabase delete error:", error);
+      return NextResponse.json(
+        {
+          success: false,
+          message: error.message || "Failed to delete contact.",
+        },
+        { status: 500 }
+      );
+    }
 
-//       to: ["ednexaonline@gmail.com"],
-
-//       replyTo: email.trim(),
-
-//       template: {
-//         id: process.env.RESEND_CONTACT_TEMPLATE_ID,
-//         variables: {
-//           websiteName: "EdNexa",
-//           name: name.trim(),
-//           email: email.trim(),
-//           phone: phone?.trim() || "Not provided",
-//           subject: subject?.trim() || "General Enquiry",
-//           message: message.trim(),
-//         },
-//       },
-//     });
-
-//     if (error) {
-//       console.error("Resend error:", error);
-
-//       return NextResponse.json(
-//         {
-//           success: false,
-//           message: error.message || "Failed to send your message.",
-//         },
-//         { status: 500 }
-//       );
-//     }
-
-//     console.log("Email sent successfully:", data?.id);
-
-//     return NextResponse.json({
-//       success: true,
-//       message: "Message sent successfully.",
-//     });
-//   } catch (error) {
-//     console.error("Contact API error:", error);
-
-//     return NextResponse.json(
-//       {
-//         success: false,
-//         message: "Something went wrong. Please try again.",
-//       },
-//       { status: 500 }
-//     );
-//   }
-// }
+    return NextResponse.json({
+      success: true,
+      message: "Contact deleted successfully.",
+    });
+  } catch (error) {
+    console.error("DELETE contact error:", error);
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Something went wrong. Please try again.",
+      },
+      { status: 500 }
+    );
+  }
+}

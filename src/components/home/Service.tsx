@@ -22,35 +22,40 @@ const services = [
     title: "Personalised Career Map",
     description:
       "Get a clear career map showing what to study, which skills to build, and the steps needed to reach your goal.",
-    href: "/career-map",
+       href: "/career-paths",
+
   },
   {
     icon: BrainCircuit,
     title: "Career Assessment",
     description:
       "Understand your interests, abilities, and preferences to discover career paths that may be right for you.",
-    href: "/career-assessment",
+       href: "/career-paths",
+
   },
   {
     icon: GraduationCap,
     title: "Course Guidance",
     description:
       "Discover suitable courses, certifications, and learning paths that can help you prepare for your chosen career.",
-    href: "/courses",
+        href: "/career-paths",
+
   },
   {
     icon: Route,
     title: "Career Roadmaps",
     description:
       "Follow step-by-step roadmaps covering education, skills, experience, and milestones for different careers.",
-    href: "/career-roadmaps",
+       href: "/career-paths",
+
   },
   {
     icon: BriefcaseBusiness,
     title: "Skill & Job Guidance",
     description:
       "Learn which skills employers look for and understand how to prepare yourself for future career opportunities.",
-    href: "/career-guidance",
+        href: "/career-paths",
+
   },
 ];
 

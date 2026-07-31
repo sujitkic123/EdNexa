@@ -234,3 +234,25 @@ USING (true);
 
 ALTER TABLE users DISABLE ROW LEVEL SECURITY;
 ALTER TABLE meetings DISABLE ROW LEVEL SECURITY;
+
+
+-- Create contacts table
+CREATE TABLE contacts (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT,
+  subject TEXT,
+  message TEXT NOT NULL,
+  status TEXT DEFAULT 'new' CHECK (status IN ('new', 'read', 'replied', 'archived')),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Create index for faster queries
+CREATE INDEX idx_contacts_email ON contacts(email);
+CREATE INDEX idx_contacts_status ON contacts(status);
+CREATE INDEX idx_contacts_created_at ON contacts(created_at DESC);
+
+-- Enable Row Level Security (RLS)
+ALTER TABLE contacts ENABLE ROW LEVEL SECURITY;

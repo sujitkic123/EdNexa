@@ -22,6 +22,8 @@ const navItems = [
     { icon: <Users size={18} />, label: "Manage Meetings", href: "/administrator/manage-meeting" },
     { icon: <Users size={18} />, label: "Email Messages", href: "/administrator/email-send" },
     { icon: <Users size={18} />, label: "All Payments", href: "/administrator/all-payments" },
+    { icon: <Users size={18} />, label: "All ContactUS", href: "/administrator/contact-us" },
+
   
 ];
 
