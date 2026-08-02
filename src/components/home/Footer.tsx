@@ -5,6 +5,7 @@ import {
   Phone,
   Map,
 } from "lucide-react";
+import { FaInstagram, FaFacebookF } from "react-icons/fa";
 
 const careerLinks = [
   
@@ -48,7 +49,7 @@ export default function Footer() {
               guidance, career roadmaps, courses, and skill development.
             </p>
 
-           
+   
           </div>
 
           {/* Career Links */}
@@ -123,6 +124,28 @@ export default function Footer() {
                 <Mail size={18} className="shrink-0 text-blue-500" />
                 support@ednexa.online
               </a>
+              <div className="mt-6 flex items-center gap-4">
+  <a
+   href="https://www.facebook.com/share/1BJVKK9rsY"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Instagram"
+    className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-gray-400 transition-all duration-300 hover:border-pink-500 hover:bg-pink-500 hover:text-white"
+  >
+    <FaFacebookF size={20} />
+  </a>
+
+  <a
+    
+    href="https://www.instagram.com/invites/contact/?utm_source=ig_contact_invite&utm_medium=copy_link&utm_content=ioe9b0d"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Facebook"
+    className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-gray-400 transition-all duration-300 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
+  >
+    <FaInstagram size={20} />
+  </a>
+</div>
             </div>
           </div>
         </div>

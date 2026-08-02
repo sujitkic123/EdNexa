@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/home/Navbar";
 import Footer from "@/components/home/Footer";
+import { FaInstagram, FaFacebookF } from "react-icons/fa";
+
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -199,6 +201,28 @@ export default function ContactPage() {
                   description="10:00 AM - 10:00 PM"
                 />
               </div>
+                <div className=" flex items-center gap-4 mt-6 rounded-2xl border border-blue-100 bg-blue-50 p-5">
+  <a
+   href="https://www.facebook.com/share/1BJVKK9rsY"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Instagram"
+    className="flex h-10 w-10 items-center justify-center rounded-full border border-pink-500 bg-pink-500 text-white transition-all duration-300 hover:border-pink-500 hover:bg-pink-500 hover:text-white"
+  >
+    <FaFacebookF size={20} />
+  </a>
+
+  <a
+    
+    href="https://www.instagram.com/invites/contact/?utm_source=ig_contact_invite&utm_medium=copy_link&utm_content=ioe9b0d"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Facebook"
+    className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-600 bg-blue-600 text-white transition-all duration-300 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
+  >
+    <FaInstagram size={20} />
+  </a>
+                  </div>
 
               {/* Help Box */}
               <div className="mt-6 rounded-2xl border border-blue-100 bg-blue-50 p-5">
