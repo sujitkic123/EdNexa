@@ -117,6 +117,9 @@ export default function RootLayout({
   lang="en-IN"
   className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
 >
+   <head>
+        <meta name="google-adsense-account" content="ca-pub-8939519810021574"/>
+      </head>
   <body className="flex min-h-full flex-col bg-white text-slate-900">
 
     <main className="flex-1">
