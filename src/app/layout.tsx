@@ -122,7 +122,8 @@ export default function RootLayout({
     <main className="flex-1">
       {children}
     </main>
-
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8939519810021574"
+     crossOrigin="anonymous"></script>
   </body>
    <GoogleAnalytics
         gaId="G-XL8GJQ0M08"
